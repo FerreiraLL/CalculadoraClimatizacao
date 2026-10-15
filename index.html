@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de Carga Térmica - Climatização</title>
+  <style>
+    :root{
+      font-family: Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      margin:0;
+    }
+    body{
+      background:#0f1724;
+      color:#e6eef8;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+    }
+    .card{
+      background:linear-gradient(180deg,#0b1220 0%, #071019 100%);
+      border-radius:16px;
+      padding:24px 24px 28px;
+      max-width:900px;
+      width:100%;
+      box-shadow:0 8px 30px rgba(2,6,23,.6);
+    }
+    h1{
+      font-size:20px;
+      margin:0 0 6px;
+      text-transform:uppercase;
+      text-align:center;
+    }
+    h2{
+      font-size:14px;
+      margin:0 0 20px;
+      color:#9fb0d6;
+      text-align:center;
+      line-height:1.4;
+      text-transform:none;
+    }
+    h3{
+      font-size:15px;
+      margin:18px 0 10px;
+      color:#f1f5f9;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+      padding-bottom:4px;
+    }
+    .section{
+      margin-bottom:18px;
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:#cbd5f5;
+      margin-bottom:4px;
+    }
+    input{
+      width:100%;
+      box-sizing:border-box;
+      padding:6px 8px;
+      border-radius:6px;
+      border:1px solid rgba(148,163,184,0.5);
+      background:#020617;
+      color:#e2e8f0;
+      font-size:13px;
+    }
+    input:focus{
+      outline:none;
+      border-color:#38bdf8;
+      box-shadow:0 0 0 1px rgba(56,189,248,0.3);
+    }
+    .grid2,.grid3{
+      display:grid;
+      gap:16px;
+      align-items:end;
+    }
+    .grid2{
+      grid-template-columns:repeat(2,1fr);
+    }
+    .grid3{
+      grid-template-columns:repeat(3,1fr);
+    }
+    .full-width{
+      width:100%;
+    }
+    .actions{
+      display:flex;
+      justify-content:center;
+      margin-top:12px;
+    }
+    button{
+      padding:8px 18px;
+      border-radius:999px;
+      border:none;
+      background:linear-gradient(135deg,#38bdf8,#6366f1);
+      color:#ffffff;
+      font-weight:600;
+      font-size:13px;
+      cursor:pointer;
+      box-shadow:0 10px 20px rgba(37,99,235,0.35);
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+    button:hover{
+      filter:brightness(1.05);
+    }
+    button:active{
+      transform:translateY(1px);
+      box-shadow:0 6px 12px rgba(37,99,235,0.4);
+    }
+    .result{
+      margin-top:22px;
+      border-radius:10px;
+      background:#020617;
+      border:1px solid rgba(148,163,184,0.35);
+      padding:14px 16px;
+      max-height:420px;
+      overflow:auto;
+    }
+    .result pre{
+      margin:0;
+      font-size:14px;
+      white-space:pre-wrap;
+      font-family: "JetBrains Mono",Menlo,Consolas,monospace;
+    }
+    @media (max-width:720px){
+      .grid3{grid-template-columns:1fr;}
+      .grid2{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Calculadora de Carga Térmica (Climatização)</h1>
+    <h2>cálculo simplificado através da metodologia das contribuições</h2>
+
+    <!-- Nome do Ambiente -->
+    <div class="section">
+      <label>Nome do Ambiente</label>
+      <input type="text" id="nome" value="Ambiente Exemplo" class="full-width">
+    </div>
+
+    <!-- Características do Ambiente -->
+    <div class="section">
+      <h3>Características do Ambiente</h3>
+      <div class="grid3">
+        <div>
+          <label>Área do ambiente (m²)</label>
+          <input type="number" id="area" step="0.1" value="100">
+        </div>
+        <div>
+          <label>Comprimento total das paredes (m)</label>
+          <input type="number" id="compr_parede" step="0.1" value="40">
+        </div>
+        <div>
+          <label>Altura das paredes (m)</label>
+          <input type="number" id="alt_parede" step="0.01" value="2.8">
+        </div>
+      </div>
+      <div class="grid3" style="margin-top:16px">
+        <div>
+          <label>Comprimento total das janelas (m)</label>
+          <input type="number" id="compr_janela" step="0.1" value="2">
+        </div>
+        <div>
+          <label>Altura das janelas (m)</label>
+          <input type="number" id="alt_janela" step="0.1" value="1.2">
+        </div>
+        <div>
+          <label>Ocupação do Ambiente (Nº pessoas)</label>
+          <input type="number" id="pessoas" step="1" value="2">
+        </div>
+      </div>
+    </div>
+
+    <!-- Fatores de Cálculo -->
+    <div class="section">
+      <h3>Fatores de Cálculo</h3>
+      <div class="grid3">
+        <div>
+          <label>Carga térmica do teto (W/m²)</label>
+          <input type="number" id="w_teto" step="0.1" value="60">
+        </div>
+        <div>
+          <label>Carga térmica das paredes (W/m²)</label>
+          <input type="number" id="w_parede" step="0.1" value="20">
+        </div>
+        <div>
+          <label>Carga térmica das janelas (W/m²)</label>
+          <input type="number" id="w_janela" step="0.1" value="150">
+        </div>
+      </div>
+      <div class="grid3" style="margin-top:16px">
+        <div>
+          <label>Carga térmica de ocupação (W/pessoa)</label>
+          <input type="number" id="w_pessoa" step="1" value="150">
+        </div>
+        <div>
+          <label>Carga térmica dos equip. + ilumin. (W)</label>
+          <input type="number" id="w_equip" step="1" value="500">
+        </div>
+        <div>
+          <label>Fator de calor (equip. + ilumin.)</label>
+          <input type="number" id="fator" step="0.01" value="0.6">
+        </div>
+      </div>
+      <div class="grid3" style="margin-top:16px">
+        <div>
+          <label>Trocas de ar por hora</label>
+          <input type="number" id="ach" step="0.1" value="2">
+        </div>
+        <div>
+          <label>Diferença de temperatura (ΔT) (°C)</label>
+          <input type="number" id="deltaT" step="0.1" value="9">
+        </div>
+        <div>
+          <label>Fator de segurança</label>
+          <input type="number" id="fator_seg" step="0.01" value="1.2">
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="section actions">
+      <button id="calc">Calcular</button>
+    </div>
+
+    <!-- Resultado -->
+    <div class="result" id="out" style="display:none">
+      <pre id="txt"></pre>
+    </div>
+  </div>
+
+<script>
+function format(n,dec=2){
+  if(!isFinite(n)) return '-';
+  return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+
+document.getElementById('calc').addEventListener('click', ()=> {
+
+  const nome = (document.getElementById('nome').value || 'AMBIENTE').toUpperCase();
+
+  const area         = parseFloat(document.getElementById('area').value) || 0;
+  const compr_parede = parseFloat(document.getElementById('compr_parede').value) || 0;
+  const alt_parede   = parseFloat(document.getElementById('alt_parede').value) || 0;
+  const compr_janela = parseFloat(document.getElementById('compr_janela').value) || 0;
+  const alt_janela   = parseFloat(document.getElementById('alt_janela').value) || 0;
+  const pessoas      = parseInt(document.getElementById('pessoas').value) || 0;
+
+  const w_teto   = parseFloat(document.getElementById('w_teto').value) || 0;
+  const w_parede = parseFloat(document.getElementById('w_parede').value) || 0;
+  const w_janela = parseFloat(document.getElementById('w_janela').value) || 0;
+  const w_pessoa = parseFloat(document.getElementById('w_pessoa').value) || 0;
+  const w_equip  = parseFloat(document.getElementById('w_equip').value) || 0;
+  const fator    = parseFloat(document.getElementById('fator').value) || 0;
+
+  const ach      = parseFloat(document.getElementById('ach').value) || 0;
+  const deltaT   = parseFloat(document.getElementById('deltaT').value) || 0;
+  const fator_seg= parseFloat(document.getElementById('fator_seg').value) || 1;
+
+  const ganho_teto   = area * w_teto;
+  const ganho_parede = (compr_parede * alt_parede) * w_parede;
+  const ganho_janela = (compr_janela * alt_janela) * w_janela;
+  const ganho_ocup   = pessoas * w_pessoa;
+  const ganho_equip  = w_equip * fator;
+
+  const volume   = area * alt_parede;
+  const vazao    = (ach * volume) / 3.6;
+  const ganho_renov = 1.2 * deltaT * vazao;
+
+  const subtotal_W = ganho_teto + ganho_parede + ganho_janela +
+                     ganho_ocup + ganho_equip + ganho_renov;
+
+  const total_W  = subtotal_W * fator_seg;
+  const total_BTU= total_W * 3.412;
+  const total_TR = total_BTU / 12000;
+
+  let out = `${nome}\n`;
+
+  out += `Carga térmica do teto:\n`;
+  out += `   Qteto = Área do teto (m²) x Carga térmica do teto (W/m²)\n`;
+  out += `   Qteto = ${format(area,0)} x ${format(w_teto,0)} = ${format(ganho_teto,0)} W\n`;
+
+  out += `Carga térmica das paredes:\n`;
+  out += `   Qparedes = (Comprimento (m) x Altura (m)) x Carga térmica das paredes (W/m²)\n`;
+  out += `   Qparedes = (${format(compr_parede,0)} x ${format(alt_parede,2)}) x ${format(w_parede,0)} = ${format(ganho_parede,0)} W\n`;
+
+  out += `Carga térmica das janelas:\n`;
+  out += `   Qjanelas = (Comprimento (m) x Altura (m)) x Carga térmica das janelas (W/m²)\n`;
+  out += `   Qjanelas = (${format(compr_janela,0)} x ${format(alt_janela,2)}) x ${format(w_janela,0)} = ${format(ganho_janela,0)} W\n`;
+
+  out += `Carga térmica da ocupação:\n`;
+  out += `   Qocup = Nº pessoas x Carga por pessoa (W/pessoa)\n`;
+  out += `   Qocup = ${pessoas} x ${format(w_pessoa,0)} = ${format(ganho_ocup,0)} W\n`;
+
+  out += `Carga térmica dos equipamentos + iluminação:\n`;
+  out += `   Qequip = Potência (W) x Fator de calor\n`;
+  out += `   Qequip = ${format(w_equip,0)} x ${format(fator,2)} = ${format(ganho_equip,0)} W\n`;
+
+  out += `Carga térmica da renovação de ar:\n`;
+  out += `   Vazão = (Taxa de trocas por hora x Área (m²) x Altura (m)) / 3,6\n`;
+  out += `   Vazão = (${format(ach,1)} x ${format(area,0)} x ${format(alt_parede,2)}) / 3,6 = ${format(vazao,1)} L/s\n`;
+  out += `   Qrenov = 1,2 x ΔT (°C) x Vazão (L/s)\n`;
+  out += `   Qrenov = 1,2 x ${format(deltaT,0)} x ${format(vazao,1)} = ${format(ganho_renov,0)} W\n`;
+
+  // UMA LINHA EM BRANCO
+  out += `\n`;
+
+  out += `Subtotal: ${format(subtotal_W,0)} W x ${format(fator_seg,2)} (Fator de Segurança) = ${format(total_W,0)} W\n`;
+  out += `Carga térmica total: ${format(total_W,0)} W / ${format(total_BTU,0)} BTUs / ${format(total_TR,2)} TR\n`;
+
+  document.getElementById('txt').textContent = out;
+  document.getElementById('out').style.display = 'block';
+});
+</script>
+
+</body>
+</html>
