@@ -1,320 +1,619 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calculadora de Carga Térmica - Climatização</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>CARGA TÉRMICA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
-      font-family: Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
-      margin:0;
+      --bg:#f4f6f9; --panel:#ffffff; --panel-raised:#ebf0f7; --panel-hover:#e1e8f2;
+      --line:#cbd5e1; --line-soft:#e2e8f0;
+      --text:#0f172a; --text-dim:#334155; --text-faint:#64748b;
+      --safety:#d9530f; --safety-glow:rgba(217,83,15,.14); --safety-soft:rgba(217,83,15,.09);
+      --danger:#b91c1c; --ok:#15803d;
+      --shadow:0 2px 10px rgba(15,23,42,.07); --grid:rgba(217,83,15,.03);
+      --field:#ffffff; color-scheme:light;
     }
+    *{box-sizing:border-box;}
+    html{background:var(--bg);}
     body{
-      background:#0f1724;
-      color:#e6eef8;
-      display:flex;
-      align-items:flex-start;
-      justify-content:center;
-      padding:28px;
+      min-height:100vh; display:flex; flex-direction:column;
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      line-height:1.5; -webkit-font-smoothing:antialiased;
     }
-    .card{
-      background:linear-gradient(180deg,#0b1220 0%, #071019 100%);
-      border-radius:16px;
-      padding:24px 24px 28px;
-      max-width:900px;
-      width:100%;
-      box-shadow:0 8px 30px rgba(2,6,23,.6);
+    pre,.regraContent,.pill b{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+
+    /* Topo */
+    .topbar{
+      border-bottom:1px solid var(--line);
+      background:repeating-linear-gradient(135deg,transparent,transparent 10px,var(--grid) 10px,var(--grid) 11px),var(--bg);
     }
-    h1{
-      font-size:20px;
-      margin:0 0 6px;
-      text-transform:uppercase;
-      text-align:center;
+    .topbar-in{
+      max-width:1760px; margin:0 auto; padding:12px 32px;
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
     }
-    h2{
-      font-size:14px;
-      margin:0 0 20px;
-      color:#9fb0d6;
-      text-align:center;
-      line-height:1.4;
-      text-transform:none;
+    .brand{display:flex; align-items:center; gap:12px;}
+    .brand-icon{
+      width:38px; height:38px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+      border:1.5px solid var(--safety); background:var(--safety-soft); color:var(--safety);
     }
-    h3{
-      font-size:15px;
-      margin:18px 0 10px;
-      color:#f1f5f9;
-      border-bottom:1px solid rgba(255,255,255,0.08);
-      padding-bottom:4px;
+    h1{font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:21px; line-height:1.1; margin:0; letter-spacing:.2px;}
+    h1 span{color:var(--safety);}
+    .sub{color:var(--text-dim); font-size:12.5px; margin-top:3px;}
+    .topbar-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+    .pill{
+      font-size:11px; padding:4px 9px; border:1px solid var(--line); background:var(--panel);
+      color:var(--text-dim); border-radius:2px;
     }
-    .section{
-      margin-bottom:18px;
+    .pill b{color:var(--text); font-weight:600;}
+    .pill-btn{font-family:inherit; cursor:pointer; transition:border-color .15s,color .15s;}
+    .pill-btn:hover, .pill-btn:hover b{border-color:var(--safety); color:var(--safety);}
+    .pill-btn:focus-visible{outline:2px solid var(--safety); outline-offset:2px;}
+
+    /* Estrutura */
+    .wrap{flex:1; display:flex; width:100%; max-width:1760px; margin:0 auto; padding:16px 32px 20px;}
+    .layout{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; align-items:stretch; flex:1; min-width:0;}
+    .painel{background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow);}
+    .painel-head{
+      display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+      padding:12px 18px; border-bottom:1px solid var(--line); background:var(--panel-raised);
     }
-    label{
-      display:block;
-      font-size:12px;
-      color:#cbd5f5;
-      margin-bottom:4px;
+    .painel-head h2{margin:0; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--text); font-weight:700;}
+    .painelEntrada{display:flex; flex-direction:column;}
+    .painel-body{padding:14px 18px 16px; flex:1; display:flex; flex-direction:column; justify-content:flex-start; gap:10px;}
+    .grupo > h3{
+      margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line-soft);
+      font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-faint); font-weight:600;
     }
-    input{
-      width:100%;
-      box-sizing:border-box;
-      padding:6px 8px;
-      border-radius:6px;
-      border:1px solid rgba(148,163,184,0.5);
-      background:#020617;
-      color:#e2e8f0;
-      font-size:13px;
+    .campos{display:grid; grid-template-columns:1fr 1fr; gap:10px 12px;}
+    .campos + .campos{margin-top:8px;}
+    .campos .full{grid-column:1 / -1;}
+    .campos.tres > .dois{grid-column:span 2;}   /* identificação ocupa duas colunas */
+    .campos.tres{grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+    .campos.tres > div{display:flex; flex-direction:column; justify-content:flex-end;}
+    .campos.tres label{font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .campos.tres input{padding-left:8px; padding-right:8px;}
+    label{display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:4px;}
+    label i{font-style:normal; color:var(--text-faint); font-size:11.5px;}
+    input,select,textarea{
+      width:100%; padding:clamp(8px,1vh,12px) 10px; font:500 14px 'IBM Plex Mono',monospace; color:var(--text);
+      background:var(--field); border:1px solid var(--line); border-radius:2px;
+      transition:border-color .15s, box-shadow .15s;
     }
-    input:focus{
-      outline:none;
-      border-color:#38bdf8;
-      box-shadow:0 0 0 1px rgba(56,189,248,0.3);
+    select{font-family:'IBM Plex Sans',sans-serif; font-weight:500; cursor:pointer;}
+    input::placeholder{color:var(--text-faint); font-weight:400;}
+    input:focus,select:focus,textarea:focus{outline:none; border-color:var(--safety); box-shadow:0 0 0 3px var(--safety-glow);}
+    textarea{display:block; resize:none; overflow-y:auto; height:calc(3 * 1.35em + 14px); font:400 13.5px/1.35 'IBM Plex Sans',sans-serif;}
+    .oculto{display:none !important;}
+    /* Caixa de seleção (calor latente) */
+    .check{display:flex; align-items:center; gap:8px; margin:0; font-size:12.5px; color:var(--text-dim); cursor:pointer; user-select:none;}
+    .check input{width:16px; height:16px; padding:0; margin:0; accent-color:var(--safety); cursor:pointer; flex:none;}
+    .linha-check{display:flex; align-items:center; min-height:100%;}
+
+    /* Resultados */
+    .painelResultados{display:flex; flex-direction:column; min-width:0;}
+    .painelResultados > .painel-body{gap:14px;}
+    #kpis{display:flex; flex-direction:column; gap:12px; padding-top:16px; width:100%; max-width:145mm; margin:0 auto;}
+    .kpi-stack{display:flex; flex-direction:column; gap:12px;}
+    .kpi{
+      background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--safety); padding:8px 14px 10px;
+      display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:12px; align-items:end;
     }
-    .grid2,.grid3{
-      display:grid;
-      gap:16px;
-      align-items:end;
+    .kpi .rot{grid-column:1 / -1; font-size:18px; color:var(--text-dim);}
+    .kpi .big{margin:4px 0 0; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap;}
+    .kpi .big b{font:600 30px/1 'Fraunces',Georgia,serif; color:var(--text); letter-spacing:-.01em;}
+    .kpi .big em{font:500 13px 'IBM Plex Mono',monospace; font-style:normal; color:var(--text-dim);}
+    .kpi .mr{display:flex; flex-direction:column; align-items:flex-end; gap:1px; padding-bottom:2px; font:500 11.5px/1.3 'IBM Plex Mono',monospace; color:var(--text-dim); white-space:nowrap;}
+    .kpi .mr b{color:var(--text); font-weight:600;}
+    .aviso{
+      margin:0; padding:8px 12px; font-size:11px; color:var(--text-dim);
+      border-top:3px solid var(--safety); background:var(--safety-soft);
     }
-    .grid2{
-      grid-template-columns:repeat(2,1fr);
+    .aviso p{margin:0;} .aviso p + p{margin-top:4px;}
+    .aviso b{color:var(--text);}
+    /* Parcelas: uma linha por parcela, com barra proporcional à participação na carga */
+    .parcelas{background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--safety); padding:8px 14px 12px;}
+    .parcelas h4{margin:0 0 6px; font-size:18px; font-weight:400; color:var(--text-dim);}   /* mesmo título dos cartões de resultado */
+    .parc{display:grid; grid-template-columns:minmax(0,1fr) auto 48px; column-gap:10px; align-items:baseline; padding:4px 0;}
+    .parc .nome{font-size:15px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .parc .w{font:400 19px/1.1 'Fraunces',Georgia,serif; color:var(--text); text-align:right; white-space:nowrap;}
+    .parc .w em{font:500 12px 'IBM Plex Mono',monospace; font-style:normal; color:var(--text-dim); margin-left:4px;}
+    .parc .pc{font:500 12px 'IBM Plex Mono',monospace; color:var(--text-faint); text-align:right;}
+    .parc .barra{grid-column:1 / -1; height:5px; margin-top:3px; background:var(--line-soft);}
+    .parc .barra i{display:block; height:100%; background:var(--safety);}
+    .parc.soma{margin-top:6px; padding-top:8px; border-top:1px solid var(--line);}
+    .parc.soma .nome{color:var(--text); font-weight:600;}
+    .parc.soma .w{font-weight:600;}   /* só o subtotal em negrito */
+
+    /* Memória de cálculo */
+    .painelMemoria{display:flex; flex-direction:column; min-width:0;}
+    .painelMemoria .painel-body{padding:14px 14px;}
+    .result{overflow-x:auto; display:flex; justify-content:center;}   /* bloco centralizado no cartão; o texto mantém o alinhamento interno */
+    pre{margin:0; width:fit-content; max-width:100%; white-space:pre; font-size:12px; line-height:1.3; color:var(--text-dim);}
+    #txt .v, #txt .tit{color:var(--text); font-weight:700;}
+    .painelMemoria .painel-body{container-type:inline-size;}
+    #txt{font-size:clamp(7px, 100cqi / 37, 13px); line-height:1.4; white-space:pre;}
+    .mem-acoes{padding:12px 18px; border-top:1px solid var(--line); background:var(--panel-raised);}
+    .btn-copiar{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; cursor:pointer;
+      padding:12px 8px; white-space:nowrap; border:1.5px solid var(--safety); background:var(--panel); color:var(--safety);
+      font:700 13px 'IBM Plex Sans',sans-serif; letter-spacing:.3px; line-height:1.55; transition:background .15s, color .15s;
     }
-    .grid3{
-      grid-template-columns:repeat(3,1fr);
+    .btn-copiar:hover{background:var(--safety-soft);}
+    .btn-copiar:focus-visible{outline:2px solid var(--safety); outline-offset:2px;}
+    .btn-copiar.ok{background:var(--safety); color:#fff;}
+
+    /* Regras de cálculo */
+    details.regraItem{margin-bottom:8px; border:1px solid var(--line-soft); background:var(--bg); padding:8px 12px; font-size:12.5px;}
+    details.regraItem:last-child{margin-bottom:0;}
+    details.regraItem summary{
+      cursor:pointer; list-style:none; user-select:none; display:flex; align-items:center; gap:8px;
+      font-size:12.5px; font-weight:600; color:var(--text);
     }
-    .full-width{
-      width:100%;
+    details.regraItem summary::-webkit-details-marker{display:none;}
+    details.regraItem summary::before{content:'▶'; font-size:8px; color:var(--safety); transition:transform .2s;}
+    details[open].regraItem summary::before{transform:rotate(90deg);}
+    .regraContent{
+      margin-top:8px; padding:10px 12px; white-space:pre; overflow-x:auto;
+      font-size:12px; line-height:1.55; color:var(--text-dim);
+      background:var(--safety-soft); border-left:3px solid var(--safety);
     }
-    .actions{
-      display:flex;
-      justify-content:center;
-      margin-top:12px;
+    #dlg-regras{
+      width:min(980px, calc(100vw - 32px)); max-height:calc(100dvh - 48px); padding:0;
+      border:1px solid var(--line); border-top:3px solid var(--safety); background:var(--panel); color:var(--text);
+      box-shadow:0 20px 60px rgba(15,23,42,.35); overflow:hidden;
     }
-    button{
-      padding:8px 18px;
-      border-radius:999px;
-      border:none;
-      background:linear-gradient(135deg,#38bdf8,#6366f1);
-      color:#ffffff;
-      font-weight:600;
-      font-size:13px;
-      cursor:pointer;
-      box-shadow:0 10px 20px rgba(37,99,235,0.35);
-      text-transform:uppercase;
-      letter-spacing:.03em;
+    #dlg-regras[open]{display:flex; flex-direction:column;}
+    #dlg-regras::backdrop{background:rgba(15,23,42,.45);}
+    .dlg-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); background:var(--panel-raised);}
+    .dlg-head h2{margin:0; font-size:12px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--text);}
+    .dlg-fechar{display:flex; align-items:center; justify-content:center; width:32px; height:32px; cursor:pointer; background:none; border:1px solid var(--line); color:var(--text-dim);}
+    .dlg-fechar:hover{border-color:var(--safety); color:var(--safety);}
+    .dlg-body{padding:16px 18px; overflow:auto; min-height:0;}
+
+    /* Computador: 3 colunas na altura da tela, cada uma com rolagem própria */
+    @media (min-width:1280px){
+      body{height:100vh; height:100dvh; overflow:hidden;}
+      .wrap{min-height:0;}
+      .layout{min-height:0; grid-template-rows:minmax(0,1fr);}
+      .painelEntrada, .painelResultados, .painelMemoria{min-height:0;}
+      .painelEntrada .painel-body, .painelResultados > .painel-body, .painelMemoria .painel-body{min-height:0; overflow:auto;}
+      .painelEntrada .painel-body{gap:8px; padding-top:10px; padding-bottom:18px;}
+      .campos, .campos.tres{row-gap:6px;} .grupo > h3{margin-bottom:6px; padding-bottom:4px;}
+      .painelEntrada label{margin-bottom:3px;}
+      .painelEntrada input, .painelEntrada select{padding-top:6px; padding-bottom:6px;}
+      .painelEntrada .check input{padding:0;}
     }
-    button:hover{
-      filter:brightness(1.05);
+    /* Tablet e celular: dados de entrada, resultados e memória empilhados */
+    @media (max-width:1279px){
+      .layout{grid-template-columns:minmax(0,1fr);}
+      .kpi .big b{font-size:32px;}
+      .painelMemoria > .painel-head{order:-2;}
+      .mem-acoes{order:-1; position:sticky; top:0; z-index:5; border-top:none; border-bottom:1px solid var(--line); box-shadow:0 4px 12px rgba(15,23,42,.08);}
     }
-    button:active{
-      transform:translateY(1px);
-      box-shadow:0 6px 12px rgba(37,99,235,0.4);
+    .rot-sm{display:none;}
+    @media (max-width:600px){
+      .topbar-in{padding:14px 16px;} .wrap{padding:16px 16px 32px;}
+      h1{font-size:19px;} .painel-body{padding:4px 14px 14px;}
+      .painelEntrada .painel-body{padding-top:12px;}
+      .campos:not(.tres){grid-template-columns:1fr;}
+      .campos.tres label{white-space:normal; min-height:2.7em;} .campos.tres label i{display:block;} /* celular: nome na 1ª linha, unidade na 2ª, todos alinhados */
+      .painelMemoria .painel-body{padding:12px 10px;}
+      
+      input,select,textarea{font-size:16px;} /* abaixo de 16 px o Safari do iPhone dá zoom ao tocar no campo */
+      .rot-lg{display:none;} .rot-sm{display:inline;}
+      .topbar-right{width:100%; flex-direction:column; align-items:center; gap:8px;}
     }
-    .result{
-      margin-top:22px;
-      border-radius:10px;
-      background:#020617;
-      border:1px solid rgba(148,163,184,0.35);
-      padding:14px 16px;
-      max-height:420px;
-      overflow:auto;
-    }
-    .result pre{
-      margin:0;
-      font-size:14px;
-      white-space:pre-wrap;
-      font-family: "JetBrains Mono",Menlo,Consolas,monospace;
-    }
-    @media (max-width:720px){
-      .grid3{grid-template-columns:1fr;}
-      .grid2{grid-template-columns:1fr;}
-    }
+    @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Calculadora de Carga Térmica (Climatização)</h1>
-    <h2>cálculo simplificado através da metodologia das contribuições</h2>
-
-    <!-- Nome do Ambiente -->
-    <div class="section">
-      <label>Nome do Ambiente</label>
-      <input type="text" id="nome" value="Ambiente Exemplo" class="full-width">
+<div class="topbar">
+ <div class="topbar-in">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="3.3" y1="17" x2="20.7" y2="7"/><polyline points="9 4 12 6.5 15 4"/><polyline points="9 20 12 17.5 15 20"/></svg>
     </div>
-
-    <!-- Características do Ambiente -->
-    <div class="section">
-      <h3>Características do Ambiente</h3>
-      <div class="grid3">
-        <div>
-          <label>Área do ambiente (m²)</label>
-          <input type="number" id="area" step="0.1" value="100">
-        </div>
-        <div>
-          <label>Comprimento total das paredes (m)</label>
-          <input type="number" id="compr_parede" step="0.1" value="40">
-        </div>
-        <div>
-          <label>Altura das paredes (m)</label>
-          <input type="number" id="alt_parede" step="0.01" value="2.8">
-        </div>
-      </div>
-      <div class="grid3" style="margin-top:16px">
-        <div>
-          <label>Comprimento total das janelas (m)</label>
-          <input type="number" id="compr_janela" step="0.1" value="2">
-        </div>
-        <div>
-          <label>Altura das janelas (m)</label>
-          <input type="number" id="alt_janela" step="0.1" value="1.2">
-        </div>
-        <div>
-          <label>Ocupação do Ambiente (Nº pessoas)</label>
-          <input type="number" id="pessoas" step="1" value="2">
-        </div>
-      </div>
-    </div>
-
-    <!-- Fatores de Cálculo -->
-    <div class="section">
-      <h3>Fatores de Cálculo</h3>
-      <div class="grid3">
-        <div>
-          <label>Carga térmica do teto (W/m²)</label>
-          <input type="number" id="w_teto" step="0.1" value="60">
-        </div>
-        <div>
-          <label>Carga térmica das paredes (W/m²)</label>
-          <input type="number" id="w_parede" step="0.1" value="20">
-        </div>
-        <div>
-          <label>Carga térmica das janelas (W/m²)</label>
-          <input type="number" id="w_janela" step="0.1" value="150">
-        </div>
-      </div>
-      <div class="grid3" style="margin-top:16px">
-        <div>
-          <label>Carga térmica de ocupação (W/pessoa)</label>
-          <input type="number" id="w_pessoa" step="1" value="150">
-        </div>
-        <div>
-          <label>Carga térmica dos equip. + ilumin. (W)</label>
-          <input type="number" id="w_equip" step="1" value="500">
-        </div>
-        <div>
-          <label>Fator de calor (equip. + ilumin.)</label>
-          <input type="number" id="fator" step="0.01" value="0.6">
-        </div>
-      </div>
-      <div class="grid3" style="margin-top:16px">
-        <div>
-          <label>Trocas de ar por hora</label>
-          <input type="number" id="ach" step="0.1" value="2">
-        </div>
-        <div>
-          <label>Diferença de temperatura (ΔT) (°C)</label>
-          <input type="number" id="deltaT" step="0.1" value="9">
-        </div>
-        <div>
-          <label>Fator de segurança</label>
-          <input type="number" id="fator_seg" step="0.01" value="1.2">
-        </div>
-      </div>
-    </div>
-
-    <!-- Ações -->
-    <div class="section actions">
-      <button id="calc">Calcular</button>
-    </div>
-
-    <!-- Resultado -->
-    <div class="result" id="out" style="display:none">
-      <pre id="txt"></pre>
+    <div>
+      <h1>Carga<span>Térmica</span> · Climatização</h1>
+      <div class="sub"><span class="rot-lg">Cálculo simplificado da carga térmica de um ambiente pelo método das contribuições</span><span class="rot-sm">Método simplificado das contribuições</span></div>
     </div>
   </div>
+  <div class="topbar-right">
+    <div class="pill">Ref.: <b>Método das contribuições / ABNT NBR 16401-3:2008</b></div>
+    <button class="pill pill-btn" id="btn-regras" type="button" aria-haspopup="dialog"><b>Regras de Cálculo</b></button>
+  </div>
+ </div>
+</div>
+
+<div class="wrap">
+  <div class="layout">
+
+    <!-- #region DADOS DE ENTRADA -->
+    <section class="painel painelEntrada">
+      <div class="painel-head"><h2>Dados de entrada</h2></div>
+      <div class="painel-body">
+
+        <div class="grupo">
+          <h3>1 · Ambiente</h3>
+          <div class="campos">
+            <div class="full">
+              <label for="NOME">Identificação</label>
+              <input id="NOME" type="text" value="" placeholder="AMBIENTE TESTE"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>2 · Teto, Paredes e Janelas</h3>
+          <div class="campos tres">
+            <div>
+              <label for="FS"><span class="rot-lg">Fator de segurança</span><span class="rot-sm">Fator seg.</span> “FS”</label>
+              <input id="FS" type="number" inputmode="decimal" step="0.01" min="0" value="1.20"/>
+            </div>
+            <div>
+              <label for="A"><span class="rot-lg">Área do teto</span><span class="rot-sm">Área teto</span> “A” <i>(m²)</i></label>
+              <input id="A" type="number" inputmode="decimal" step="0.01" min="0" value="20"/>
+            </div>
+            <div>
+              <label for="QT"><span class="rot-lg">C.T. do teto</span><span class="rot-sm">C.T. teto</span> “QT” <i>(W/m²)</i></label>
+              <input id="QT" type="number" inputmode="decimal" step="1" min="0" value="60"/>
+            </div>
+          </div>
+          <div class="campos tres">
+            <div>
+              <label for="LP"><span class="rot-lg">Comp. paredes</span><span class="rot-sm">Comp. par.</span> “LP” <i>(m)</i></label>
+              <input id="LP" type="number" inputmode="decimal" step="0.1" min="0" value="18"/>
+            </div>
+            <div>
+              <label for="H"><span class="rot-lg">Altura paredes</span><span class="rot-sm">Alt. par.</span> “HP” <i>(m)</i></label>
+              <input id="H" type="number" inputmode="decimal" step="0.01" min="0" value="2.80"/>
+            </div>
+            <div>
+              <label for="QP"><span class="rot-lg">C.T. paredes</span><span class="rot-sm">C.T. par.</span> “QP” <i>(W/m²)</i></label>
+              <input id="QP" type="number" inputmode="decimal" step="1" min="0" value="20"/>
+            </div>
+          </div>
+          <div class="campos tres">
+            <div>
+              <label for="LJ"><span class="rot-lg">Comp. janelas</span><span class="rot-sm">Comp. jan.</span> “LJ” <i>(m)</i></label>
+              <input id="LJ" type="number" inputmode="decimal" step="0.1" min="0" value="2"/>
+            </div>
+            <div>
+              <label for="HJ"><span class="rot-lg">Altura janelas</span><span class="rot-sm">Alt. jan.</span> “HJ” <i>(m)</i></label>
+              <input id="HJ" type="number" inputmode="decimal" step="0.01" min="0" value="1.20"/>
+            </div>
+            <div>
+              <label for="QJ"><span class="rot-lg">C.T. janelas</span><span class="rot-sm">C.T. jan.</span> “QJ” <i>(W/m²)</i></label>
+              <input id="QJ" type="number" inputmode="decimal" step="1" min="0" value="150"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>3 · Ocupação e Equipamentos Elétricos</h3>
+          <div class="campos">
+            <div>
+              <label for="NP">Nº de pessoas “NP”</label>
+              <input id="NP" type="number" inputmode="numeric" step="1" min="0" value="4"/>
+            </div>
+            <div>
+              <label for="QPES">Carga por pessoa “QO” <i>(W)</i></label>
+              <input id="QPES" type="number" inputmode="decimal" step="1" min="0" value="150"/>
+            </div>
+          </div>
+          <div class="campos">
+            <div>
+              <label for="PEQ">Potência dos equipamentos “PE” <i>(W)</i></label>
+              <input id="PEQ" type="number" inputmode="decimal" step="1" min="0" value="1000"/>
+            </div>
+            <div>
+              <label for="FE">Fator de calor “FE”</label>
+              <input id="FE" type="number" inputmode="decimal" step="0.01" min="0" value="0.60"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>4 · Renovação de Ar</h3>
+          <div class="campos">
+            <div>
+              <label for="ACH">Trocas de ar “N” <i>(trocas/h)</i></label>
+              <input id="ACH" type="number" inputmode="decimal" step="0.1" min="0" value="2"/>
+            </div>
+            <div>
+              <label for="DT">Diferença de temp. “ΔT” <i>(°C)</i></label>
+              <input id="DT" type="number" inputmode="decimal" step="0.1" min="0" value="9"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>5 · Observações</h3>
+          <textarea id="OBS" rows="3" placeholder="Observações do ambiente (aparecem na memória de cálculo)"></textarea>
+        </div>
+
+      </div>
+    </section>
+    <!-- #endregion DADOS DE ENTRADA -->
+
+    <!-- #region RESULTADOS -->
+    <section class="painel painelResultados">
+      <div class="painel-head"><h2>Resultados</h2></div>
+      <div class="painel-body">
+        <div id="kpis">
+          <div class="parcelas" id="parcelas"></div>
+          <div class="kpi-stack">
+            <div class="kpi">
+              <div class="rot">(Q) Carga Térmica Total</div>
+              <div class="big"><b id="k-w">--</b><em>W</em></div>
+              <div class="mr"><span>subtotal <b id="k-sub">--</b> W</span><span>fator de segurança <b id="k-fs">--</b></span></div>
+            </div>
+            <div class="kpi">
+              <div class="rot">Capacidade de Refrigeração</div>
+              <div class="big"><b id="k-btu">--</b><em>BTU/h</em></div>
+              <div class="mr"><span><b id="k-tr">--</b> TR</span><span><b id="k-kw">--</b> kW</span></div>
+            </div>
+          </div>
+                  </div>
+      </div>
+    </section>
+    <!-- #endregion RESULTADOS -->
+
+    <!-- #region MEMÓRIA DE CÁLCULO -->
+    <section class="painel painelMemoria">
+      <div class="painel-head"><h2>Memória de Cálculo</h2></div>
+      <div class="painel-body">
+        <div class="result" id="out">
+          <pre id="txt">Preencha os dados de entrada.</pre>
+        </div>
+      </div>
+      <div class="mem-acoes">
+        <button class="btn-copiar" id="btn-copiar" type="button" title="Copia a memória de cálculo em texto, para colar no projeto">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="btn-copiar-txt">COPIAR MEMÓRIA</span>
+        </button>
+      </div>
+    </section>
+    <!-- #endregion MEMÓRIA DE CÁLCULO -->
+  </div>
+</div>
+
+<!-- #region REGRAS DE CÁLCULO (pop-up) -->
+<dialog id="dlg-regras" aria-labelledby="dlg-regras-tit">
+  <div class="dlg-head">
+    <h2 id="dlg-regras-tit">Regras de Cálculo</h2>
+    <button class="dlg-fechar" id="dlg-fechar" type="button" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <details class="regraItem">
+      <summary>(RC.1) Teto</summary>
+      <div class="regraContent">Qteto = A × QT   [W]
+	A  = área do ambiente [m²] (o mesmo valor é usado no teto e na renovação de ar)
+	QT = carga térmica do teto [W/m²]; típico 60 W/m² (sob cobertura)</div>
+    </details>
+    <details class="regraItem">
+      <summary>(RC.2) Paredes e Janelas</summary>
+      <div class="regraContent">Qparedes = (LP × HP) × QP   [W]
+Qjanelas = (LJ × HJ) × QJ  [W]
+	LP = comprimento das paredes [m]   HP = altura das paredes [m]
+	LJ = comprimento das janelas [m]   HJ = altura das janelas [m]
+	QP = 20 W/m² (típico)              QJ = 150 W/m² (típico)
+A área das janelas não é descontada da parede (critério conservador).</div>
+    </details>
+    <details class="regraItem">
+      <summary>(RC.3) Ocupação</summary>
+      <div class="regraContent">Qocup = NP × QO   [W]
+	QO = 150 W/pessoa (calor sensível + latente, atividade de escritório)</div>
+    </details>
+    <details class="regraItem">
+      <summary>(RC.4) Equipamentos Elétricos</summary>
+      <div class="regraContent">Qequip = PE × FE   [W]
+	PE = potência dos equipamentos elétricos, incluindo a iluminação [W]
+	FE = fator de calor (simultaneidade / diversidade):
+		Escritório ............ 0,60
+		Sala de TI / rack ..... 1,00 (todo o consumo vira calor)</div>
+    </details>
+    <details class="regraItem">
+      <summary>(RC.5) Renovação de Ar</summary>
+      <div class="regraContent">Vazão = (N × A × HP) / 3,6   [L/s]
+	N = trocas de ar por hora
+Qrenov = 1,2 × ΔT × Vazão   [W]
+	1,2 = ρ × cp do ar [kJ/m³·°C]
+	ΔT  = temperatura externa − interna [°C]</div>
+    </details>
+    <details class="regraItem">
+      <summary>(RC.6) Carga Total e Conversões</summary>
+      <div class="regraContent">Subtotal = Qteto + Qparedes + Qjanelas + Qocup + Qequip + Qrenov
+Q        = Subtotal × FS          (FS padrão = 1,20)
+1 W      = 3,412 BTU/h
+1 TR     = 12.000 BTU/h
+Subtotal, total, BTU/h e TR são sempre calculados a partir das
+parcelas; nenhum valor é digitado à mão.</div>
+    </details>
+  </div>
+</dialog>
+<!-- #endregion REGRAS DE CÁLCULO -->
 
 <script>
-function format(n,dec=2){
-  if(!isFinite(n)) return '-';
-  return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+//#region Núcleo
+const FS_PADRAO = 1.20;
+const W_BTU = 3.412, BTU_TR = 12000;
+
+// Cálculo puro: recebe os dados e devolve todas as parcelas (sem tocar na tela)
+function calcularCarga(d){
+  const r = {};
+  r.Qteto  = d.A * d.qt;
+  r.Qpar   = d.Lp * d.H * d.qp;
+  r.Qjan   = d.Lj * d.Hj * d.qj;
+  r.Qocup  = d.Np * d.qo;
+  r.Qequip = d.Pe * d.fe;
+  r.V      = d.n * d.A * d.H / 3.6;
+  r.Qren   = 1.2 * d.dT * r.V;
+  r.sub    = r.Qteto + r.Qpar + r.Qjan + r.Qocup + r.Qequip + r.Qren;
+  r.Q      = r.sub * d.FS;
+  r.BTU    = r.Q * W_BTU;
+  r.TR     = r.BTU / BTU_TR;
+  return r;
+}
+//#endregion Núcleo
+
+//#region Formatação
+function n(v){ const x = parseFloat(v); return isFinite(x) ? x : 0; }
+function fmt(x,dec=2){
+  if(!isFinite(x)) return '-';
+  return Number(x).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+// Número com até 2 casas, sem zeros à direita (ex.: 17 / 2,8 / 0,6)
+function num(x){ return Number(x).toLocaleString('pt-BR', {maximumFractionDigits: 2}); }
+//#endregion Formatação
+
+//#region Tela
+const $ = (id) => document.getElementById(id);
+
+function lerDados(){
+  return {
+    nome: $('NOME').value.trim(), obs: $('OBS').value.trim(),
+    A: n($('A').value), H: n($('H').value), FS: $('FS').value === '' ? FS_PADRAO : n($('FS').value),
+    qt: n($('QT').value), Lp: n($('LP').value), qp: n($('QP').value),
+    Lj: n($('LJ').value), Hj: n($('HJ').value), qj: n($('QJ').value),
+    Np: Math.max(0, Math.round(n($('NP').value))), qo: n($('QPES').value),
+    Pe: n($('PEQ').value), fe: n($('FE').value),
+    n: n($('ACH').value), dT: n($('DT').value)
+  };
 }
 
-document.getElementById('calc').addEventListener('click', ()=> {
+// Memória no modelo do projeto (CAD): itens numerados, total separado e em negrito
+function montarMemoria(d, r){
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const b   = (s) => `<span class="v">${s}</span>`;
+  const tit = (s) => `<b class="tit">${s}</b>\n`;
+  const t   = "    ";
+  const sep = "-".repeat(60) + "\n";
+  const dup = "=".repeat(60) + "\n";
+  const Wt  = (x) => `${fmt(x, 0)} W`;
+  let o = tit(esc((d.nome || "AMBIENTE TESTE").toUpperCase())) + sep;
+  o += tit(" 1. TETO");
+  o += `${t}Qteto = Área do teto(m²) x C.T. do teto(W/m²)\n`;
+  o += `${t}Qteto = ${num(d.A)} x ${num(d.qt)} = ${Wt(r.Qteto)}\n`;
+  o += tit(" 2. PAREDES");
+  o += `${t}Qparedes = (Comp.P.(m) x Alt.P.(m)) x C.T. paredes(W/m²)\n`;
+  o += `${t}Qparedes = (${num(d.Lp)} x ${fmt(d.H, 2)}) x ${num(d.qp)} = ${Wt(r.Qpar)}\n`;
+  o += tit(" 3. JANELAS");
+  o += `${t}Qjanelas = (Comp.J.(m) x Alt.J.(m)) x C.T. janelas(W/m²)\n`;
+  o += `${t}Qjanelas = (${num(d.Lj)} x ${fmt(d.Hj, 2)}) x ${num(d.qj)} = ${Wt(r.Qjan)}\n`;
+  o += tit(" 4. OCUPAÇÃO");
+  o += `${t}Qocup = Nº pessoas x C.T. por pessoa(W/pessoa)\n`;
+  o += `${t}Qocup = ${d.Np} x ${num(d.qo)} = ${Wt(r.Qocup)}\n`;
+  o += tit(" 5. EQUIPAMENTOS + ILUMINAÇÃO");
+  o += `${t}Qequip = Potência(W) x Fator de calor\n`;
+  o += `${t}Qequip = ${fmt(d.Pe, 0)} x ${fmt(d.fe, 2)} = ${Wt(r.Qequip)}\n`;
+  o += tit(" 6. RENOVAÇÃO DE AR");
+  o += `${t}Vazão = (Trocas por Hora x Área(m²) x Altura(m)) / 3,6\n`;
+  o += `${t}Vazão = (${fmt(d.n, 1)} x ${num(d.A)} x ${fmt(d.H, 2)}) / 3,6 = ${fmt(r.V, 1)} L/s\n`;
+  o += `${t}Qrenov = 1,2 x ΔT(°C) x Vazão(L/s)\n`;
+  o += `${t}Qrenov = 1,2 x ${num(d.dT)} x ${fmt(r.V, 1)} = ${Wt(r.Qren)}\n`;
+  o += sep;
+  o += tit(" 7. CARGA TÉRMICA TOTAL");
+  o += `${t}Subtotal = Q1 + Q2 + Q3 + Q4 + Q5 + Q6\n`;
+  o += `${t}Subtotal = ${[r.Qteto, r.Qpar, r.Qjan, r.Qocup, r.Qequip, r.Qren].map(x => fmt(x, 0)).join(" + ")}\n`;
+  o += `${t}Subtotal = ${Wt(r.sub)}\n`;
+  o += `${t}Q = Subtotal x FS\n`;
+  o += `${t}Q = ${fmt(r.sub, 0)} x ${fmt(d.FS, 2)} = ${Wt(r.Q)}\n`;
+  o += dup;
+  o += b(`CARGA TÉRMICA TOTAL: ${Wt(r.Q)} / ${fmt(r.BTU, 0)} BTUS / ${fmt(r.TR, 2)} TR`) + "\n";
+  o += dup;
+  if (d.obs){
+    o += tit("OBSERVAÇÕES:");
+    d.obs.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+      .forEach(l => { o += esc(quebrar("- " + l, 60, "  ")); });
+    o += dup;
+  }
+  return o;
+}
 
-  const nome = (document.getElementById('nome').value || 'AMBIENTE').toUpperCase();
+// Quebra um texto em linhas de até W colunas (recuo nas linhas seguintes)
+function quebrar(txt, W, recuo){
+  const linhas = []; let lin = "";
+  txt.split(/\s+/).filter(Boolean).forEach(p => {
+    if (!lin) lin = p;
+    else if ((lin + " " + p).length <= W) lin += " " + p;
+    else { linhas.push(lin); lin = recuo + p; }
+  });
+  linhas.push(lin);
+  return linhas.join("\n") + "\n";
+}
 
-  const area         = parseFloat(document.getElementById('area').value) || 0;
-  const compr_parede = parseFloat(document.getElementById('compr_parede').value) || 0;
-  const alt_parede   = parseFloat(document.getElementById('alt_parede').value) || 0;
-  const compr_janela = parseFloat(document.getElementById('compr_janela').value) || 0;
-  const alt_janela   = parseFloat(document.getElementById('alt_janela').value) || 0;
-  const pessoas      = parseInt(document.getElementById('pessoas').value) || 0;
+function desenharParcelas(r){
+  const itens = [
+    ["Teto", r.Qteto], ["Paredes", r.Qpar], ["Janelas", r.Qjan],
+    ["Ocupação", r.Qocup], ["Equipamentos elétricos", r.Qequip], ["Renovação de ar", r.Qren]
+  ];
+  const tot = r.sub > 0 ? r.sub : 1;
+  let h = '<h4>Parcelas da Carga</h4>';
+  itens.forEach(([nome, q]) => {
+    const pc = q / tot * 100;
+    h += `<div class="parc"><span class="nome">${nome}</span><span class="w">${fmt(q, 0)}<em>W</em></span><span class="pc">${fmt(pc, 0)}%</span>` +
+         `<span class="barra"><i style="width:${Math.max(0, Math.min(100, pc)).toFixed(1)}%"></i></span></div>`;
+  });
+  h += `<div class="parc soma"><span class="nome">Subtotal</span><span class="w">${fmt(r.sub, 0)}<em>W</em></span><span class="pc">100%</span></div>`;
+  $('parcelas').innerHTML = h;
+}
 
-  const w_teto   = parseFloat(document.getElementById('w_teto').value) || 0;
-  const w_parede = parseFloat(document.getElementById('w_parede').value) || 0;
-  const w_janela = parseFloat(document.getElementById('w_janela').value) || 0;
-  const w_pessoa = parseFloat(document.getElementById('w_pessoa').value) || 0;
-  const w_equip  = parseFloat(document.getElementById('w_equip').value) || 0;
-  const fator    = parseFloat(document.getElementById('fator').value) || 0;
+function calcular(){
+  const d = lerDados();
+  const r = calcularCarga(d);
+  $('k-w').textContent   = fmt(r.Q, 0);
+  $('k-sub').textContent = fmt(r.sub, 0);
+  $('k-fs').textContent  = fmt(d.FS, 2);
+  $('k-btu').textContent = fmt(r.BTU, 0);
+  $('k-tr').textContent  = fmt(r.TR, 2);
+  $('k-kw').textContent  = fmt(r.Q / 1000, 2);
+  desenharParcelas(r);
+  $('txt').innerHTML = montarMemoria(d, r);
+  document.title = d.nome ? `Carga Térmica - ${d.nome}` : 'CARGA TÉRMICA';
+}
 
-  const ach      = parseFloat(document.getElementById('ach').value) || 0;
-  const deltaT   = parseFloat(document.getElementById('deltaT').value) || 0;
-  const fator_seg= parseFloat(document.getElementById('fator_seg').value) || 1;
-
-  const ganho_teto   = area * w_teto;
-  const ganho_parede = (compr_parede * alt_parede) * w_parede;
-  const ganho_janela = (compr_janela * alt_janela) * w_janela;
-  const ganho_ocup   = pessoas * w_pessoa;
-  const ganho_equip  = w_equip * fator;
-
-  const volume   = area * alt_parede;
-  const vazao    = (ach * volume) / 3.6;
-  const ganho_renov = 1.2 * deltaT * vazao;
-
-  const subtotal_W = ganho_teto + ganho_parede + ganho_janela +
-                     ganho_ocup + ganho_equip + ganho_renov;
-
-  const total_W  = subtotal_W * fator_seg;
-  const total_BTU= total_W * 3.412;
-  const total_TR = total_BTU / 12000;
-
-  let out = `${nome}\n`;
-
-  out += `Carga térmica do teto:\n`;
-  out += `   Qteto = Área do teto (m²) x Carga térmica do teto (W/m²)\n`;
-  out += `   Qteto = ${format(area,0)} x ${format(w_teto,0)} = ${format(ganho_teto,0)} W\n`;
-
-  out += `Carga térmica das paredes:\n`;
-  out += `   Qparedes = (Comprimento (m) x Altura (m)) x Carga térmica das paredes (W/m²)\n`;
-  out += `   Qparedes = (${format(compr_parede,0)} x ${format(alt_parede,2)}) x ${format(w_parede,0)} = ${format(ganho_parede,0)} W\n`;
-
-  out += `Carga térmica das janelas:\n`;
-  out += `   Qjanelas = (Comprimento (m) x Altura (m)) x Carga térmica das janelas (W/m²)\n`;
-  out += `   Qjanelas = (${format(compr_janela,0)} x ${format(alt_janela,2)}) x ${format(w_janela,0)} = ${format(ganho_janela,0)} W\n`;
-
-  out += `Carga térmica da ocupação:\n`;
-  out += `   Qocup = Nº pessoas x Carga por pessoa (W/pessoa)\n`;
-  out += `   Qocup = ${pessoas} x ${format(w_pessoa,0)} = ${format(ganho_ocup,0)} W\n`;
-
-  out += `Carga térmica dos equipamentos + iluminação:\n`;
-  out += `   Qequip = Potência (W) x Fator de calor\n`;
-  out += `   Qequip = ${format(w_equip,0)} x ${format(fator,2)} = ${format(ganho_equip,0)} W\n`;
-
-  out += `Carga térmica da renovação de ar:\n`;
-  out += `   Vazão = (Taxa de trocas por hora x Área (m²) x Altura (m)) / 3,6\n`;
-  out += `   Vazão = (${format(ach,1)} x ${format(area,0)} x ${format(alt_parede,2)}) / 3,6 = ${format(vazao,1)} L/s\n`;
-  out += `   Qrenov = 1,2 x ΔT (°C) x Vazão (L/s)\n`;
-  out += `   Qrenov = 1,2 x ${format(deltaT,0)} x ${format(vazao,1)} = ${format(ganho_renov,0)} W\n`;
-
-  // UMA LINHA EM BRANCO
-  out += `\n`;
-
-  out += `Subtotal: ${format(subtotal_W,0)} W x ${format(fator_seg,2)} (Fator de Segurança) = ${format(total_W,0)} W\n`;
-  out += `Carga térmica total: ${format(total_W,0)} W / ${format(total_BTU,0)} BTUs / ${format(total_TR,2)} TR\n`;
-
-  document.getElementById('txt').textContent = out;
-  document.getElementById('out').style.display = 'block';
+// Enter sai do campo (no celular também fecha o teclado) e o "change" recalcula
+document.querySelectorAll('.campos input').forEach(el => {
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); el.blur(); } });
 });
-</script>
 
+// Copiar a memória como texto puro
+$('btn-copiar').addEventListener('click', async () => {
+  const t = $('txt').textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta);
+    ta.select(); try { ok = document.execCommand('copy'); } catch(_){} ta.remove();
+  }
+  const b = $('btn-copiar'), s = $('btn-copiar-txt');
+  s.textContent = ok ? 'MEMÓRIA COPIADA' : 'NÃO FOI POSSÍVEL COPIAR';
+  b.classList.toggle('ok', ok);
+  setTimeout(() => { s.textContent = 'COPIAR MEMÓRIA'; b.classList.remove('ok'); }, 1800);
+});
+
+// Pop-up das regras de cálculo
+(() => {
+  const dlg = $('dlg-regras');
+  $('btn-regras').addEventListener('click', () => dlg.showModal());
+  $('dlg-fechar').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+})();
+
+// Cálculo automático: recalcula ao sair de um campo, ao dar Enter ou ao alterar as observações
+document.querySelectorAll('.painelEntrada input, .painelEntrada textarea')
+  .forEach(el => el.addEventListener('change', calcular));
+calcular();
+//#endregion Tela
+</script>
 </body>
 </html>
